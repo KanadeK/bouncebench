@@ -29,8 +29,36 @@ class TraceSpec:
 
 
 @dataclass(frozen=True, slots=True)
+class CaseSpec:
+    """A fully validated case manifest."""
+
+    source_path: Path
+    name: str
+    csv: CsvSpec
+    candidate_intervals_us: tuple[int, ...]
+    traces: tuple[TraceSpec, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class Edge:
     """A raw digital state change at an integer nanosecond offset."""
 
     time_ns: int
     state: int
+
+
+@dataclass(frozen=True, slots=True)
+class TraceMeasurement:
+    """Normalized edge evidence extracted from one complete capture."""
+
+    trace_id: str
+    expected_initial: int
+    expected_final: int
+    start_ns: int
+    end_ns: int
+    sample_count: int
+    edges: tuple[Edge, ...]
+    first_edge_ns: int
+    last_edge_ns: int
+    bounce_duration_ns: int
+    final_dwell_ns: int
