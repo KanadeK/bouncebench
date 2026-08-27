@@ -127,7 +127,7 @@ def _report_json(result: AnalysisResult) -> str:
         "findings": _findings(result),
         "limitations": list(_LIMITATIONS),
     }
-    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    return json.dumps(payload, ensure_ascii=True, indent=2) + "\n"
 
 
 def _csv_text(value: str) -> str:

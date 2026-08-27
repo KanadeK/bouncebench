@@ -49,6 +49,17 @@ def test_read_trace_rejects_times_that_collide_after_nanosecond_rounding(tmp_pat
         )
 
 
+def test_read_trace_rejects_time_outside_integer_nanosecond_range(tmp_path: Path) -> None:
+    path = tmp_path / "huge.csv"
+    path.write_text("time,level\n0,1\n1e999999,0\n", encoding="utf-8")
+
+    with pytest.raises(BoundaryError, match=r"\[TRACE_TIME\]"):
+        read_trace(
+            trace_spec(path),
+            CsvSpec(time_column="time", signal_column="level", time_unit="s"),
+        )
+
+
 def test_read_trace_rejects_missing_declared_column(tmp_path: Path) -> None:
     path = tmp_path / "missing.csv"
     path.write_text("time,other\n0,1\n1,0\n", encoding="utf-8")
@@ -81,5 +92,27 @@ def test_read_trace_rejects_expected_state_mismatch(tmp_path: Path) -> None:
     with pytest.raises(BoundaryError, match=r"\[TRACE_INITIAL_STATE\]"):
         read_trace(
             trace_spec(path, initial=1, final=0),
+            CsvSpec(time_column="time", signal_column="level", time_unit="us"),
+        )
+
+
+def test_read_trace_rejects_empty_capture(tmp_path: Path) -> None:
+    path = tmp_path / "empty.csv"
+    path.write_text("time,level\n", encoding="utf-8")
+
+    with pytest.raises(BoundaryError, match=r"\[TRACE_EMPTY\]"):
+        read_trace(
+            trace_spec(path),
+            CsvSpec(time_column="time", signal_column="level", time_unit="us"),
+        )
+
+
+def test_read_trace_rejects_final_state_mismatch(tmp_path: Path) -> None:
+    path = tmp_path / "unfinished.csv"
+    path.write_text("time,level\n0,1\n100,0\n200,1\n", encoding="utf-8")
+
+    with pytest.raises(BoundaryError, match=r"\[TRACE_FINAL_STATE\]"):
+        read_trace(
+            trace_spec(path),
             CsvSpec(time_column="time", signal_column="level", time_unit="us"),
         )

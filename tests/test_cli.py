@@ -62,6 +62,14 @@ def test_version_and_help_are_available_from_module_entrypoint() -> None:
     assert "demo" in help_result.stdout
 
 
+def test_bad_cli_usage_returns_two_with_actionable_help() -> None:
+    result = _run("analyze")
+
+    assert result.returncode == 2
+    assert "[CLI_USAGE]" in result.stderr
+    assert "bouncebench analyze --help" in result.stderr
+
+
 def test_validate_reads_manifest_and_real_csv_without_writing(tmp_path: Path) -> None:
     case = _write_case(tmp_path)
 
@@ -124,3 +132,16 @@ def test_demo_creates_inputs_and_runs_them_through_analysis(tmp_path: Path) -> N
     report = json.loads((output / "report" / "report.json").read_text(encoding="utf-8"))
     assert report["status"] == "ready"
     assert len(report["measurements"]) == 3
+
+
+def test_demo_preserves_an_existing_destination(tmp_path: Path) -> None:
+    output = tmp_path / "demo"
+    output.mkdir()
+    sentinel = output / "keep.txt"
+    sentinel.write_text("keep", encoding="utf-8")
+
+    result = _run("demo", "--out", str(output))
+
+    assert result.returncode == 2
+    assert "[OUTPUT_EXISTS]" in result.stderr
+    assert sentinel.read_text(encoding="utf-8") == "keep"

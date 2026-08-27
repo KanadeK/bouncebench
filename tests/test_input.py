@@ -52,6 +52,64 @@ def test_read_case_manifest_rejects_unknown_fields(tmp_path: Path) -> None:
         read_case_manifest(case_path)
 
 
+def test_read_case_manifest_rejects_invalid_json(tmp_path: Path) -> None:
+    case_path = tmp_path / "case.json"
+    case_path.write_text("{", encoding="utf-8")
+
+    with pytest.raises(BoundaryError, match=r"\[CASE_JSON\]"):
+        read_case_manifest(case_path)
+
+
+def test_read_case_manifest_rejects_duplicate_json_fields(tmp_path: Path) -> None:
+    case_path = write_case(tmp_path)
+    content = case_path.read_text(encoding="utf-8")
+    case_path.write_text(
+        content.replace('"name":', '"name": "first", "name":', 1), encoding="utf-8"
+    )
+
+    with pytest.raises(BoundaryError, match=r"\[CASE_JSON_DUPLICATE\]"):
+        read_case_manifest(case_path)
+
+
+def test_read_case_manifest_rejects_non_utf8_bytes(tmp_path: Path) -> None:
+    case_path = tmp_path / "case.json"
+    case_path.write_bytes(b"\xff")
+
+    with pytest.raises(BoundaryError, match=r"\[CASE_READ\]"):
+        read_case_manifest(case_path)
+
+
+def test_read_case_manifest_rejects_empty_name(tmp_path: Path) -> None:
+    case_path = write_case(tmp_path, name="  ")
+
+    with pytest.raises(BoundaryError, match=r"\[CASE_NAME\]"):
+        read_case_manifest(case_path)
+
+
+def test_read_case_manifest_rejects_unpaired_unicode_surrogate(tmp_path: Path) -> None:
+    case_path = write_case(tmp_path, name="\ud800")
+
+    with pytest.raises(BoundaryError, match=r"\[CASE_NAME\]"):
+        read_case_manifest(case_path)
+
+
+def test_read_case_manifest_rejects_invalid_filesystem_path(tmp_path: Path) -> None:
+    case_path = write_case(
+        tmp_path,
+        traces=[
+            {
+                "id": "press-01",
+                "file": "bad\u0000.csv",
+                "expected_initial": 1,
+                "expected_final": 0,
+            }
+        ],
+    )
+
+    with pytest.raises(BoundaryError, match=r"\[TRACE_PATH\]"):
+        read_case_manifest(case_path)
+
+
 def test_read_case_manifest_rejects_unsorted_or_duplicate_intervals(tmp_path: Path) -> None:
     case_path = write_case(tmp_path, candidate_intervals_us=[100, 100, 50])
 

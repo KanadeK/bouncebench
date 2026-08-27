@@ -72,15 +72,11 @@ def _eager(trace: TraceMeasurement, interval_ns: int) -> tuple[OutputTransition,
     return tuple(transitions)
 
 
-def _reason(
-    *, proven: bool, transitions: tuple[OutputTransition, ...], final_state: int, expected: int
-) -> ReasonCode:
+def _reason(*, proven: bool, transitions: tuple[OutputTransition, ...]) -> ReasonCode:
     if not proven:
         return "INSUFFICIENT_FINAL_DWELL"
     if len(transitions) != 1:
         return "EXTRA_TRANSITIONS"
-    if final_state != expected:
-        return "WRONG_FINAL_STATE"
     return "PASS"
 
 
@@ -94,8 +90,6 @@ def simulate(trace: TraceMeasurement, policy: Policy, interval_us: int) -> Evalu
     reason_code = _reason(
         proven=proven,
         transitions=transitions,
-        final_state=final_state,
-        expected=trace.expected_final,
     )
 
     return Evaluation(

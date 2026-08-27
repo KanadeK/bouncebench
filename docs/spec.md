@@ -121,7 +121,7 @@ Rules:
 - Required named columns are taken from the case manifest; unrelated columns
   are ignored.
 - time values are finite, non-negative decimal numbers and must increase
-  strictly after conversion to integer nanoseconds.
+  strictly after conversion to signed 64-bit integer nanoseconds.
 - conversion uses decimal arithmetic and half-up rounding to the nearest
   nanosecond.
 - signal values are exactly the text `0` or `1` after surrounding whitespace is
@@ -144,9 +144,10 @@ Rules:
      for the whole interval; any edge restarts the timer.
    - `eager`: the first eligible change is emitted immediately; input changes
      are ignored until the interval expires, after which the current raw state
-     is reconciled if it differs from output. The lockout is half-open: an edge
-     exactly at the expiry time is handled after expiry reconciliation and is
-     therefore eligible to start a new output transition.
+     is reconciled if it differs from output. A reconciliation emission starts
+     a new lockout. Otherwise the lockout is half-open: an edge exactly at the
+     expiry time is handled after reconciliation and is eligible to start a new
+     output transition.
 4. An evaluation passes only if it emits exactly one output transition, ends
    in the expected final state, and the capture observes the final raw state
    for at least the candidate interval after the last raw edge.

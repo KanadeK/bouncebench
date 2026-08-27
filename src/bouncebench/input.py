@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import cast
+from typing import TypeGuard, cast
 
 from bouncebench.errors import BoundaryError
 from bouncebench.models import CaseSpec, CsvSpec, TimeUnit, TraceSpec
@@ -13,6 +13,33 @@ _CASE_KEYS = {"schema_version", "name", "csv", "candidate_intervals_us", "traces
 _CSV_KEYS = {"time_column", "signal_column", "time_unit"}
 _TRACE_KEYS = {"id", "file", "expected_initial", "expected_final"}
 _TIME_UNITS = {"s", "ms", "us", "ns"}
+
+
+def _valid_text(value: object) -> TypeGuard[str]:
+    return (
+        isinstance(value, str)
+        and bool(value.strip())
+        and not any(0xD800 <= ord(character) <= 0xDFFF for character in value)
+    )
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if not _valid_text(key):
+            raise BoundaryError(
+                code="CASE_JSON_KEY",
+                message="case manifest contains an empty or invalid Unicode JSON field name.",
+                repair="Replace the field name with valid Unicode text from the documented schema.",
+            )
+        if key in result:
+            raise BoundaryError(
+                code="CASE_JSON_DUPLICATE",
+                message=f"case manifest repeats JSON field {key!r}.",
+                repair="Remove the duplicate field so every JSON object has unique keys.",
+            )
+        result[key] = value
+    return result
 
 
 def _object(value: object, *, code: str, label: str) -> dict[str, object]:
@@ -43,12 +70,12 @@ def _exact_keys(value: dict[str, object], expected: set[str], *, code: str, labe
 
 def _read_json(path: Path) -> object:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except OSError as error:
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+    except (OSError, UnicodeError) as error:
         raise BoundaryError(
             code="CASE_READ",
             message=f"cannot read case manifest {path}: {error}",
-            repair="Check that the JSON file exists and is readable, then run the command again.",
+            repair="Check that the JSON file exists and is readable UTF-8, then run again.",
         ) from error
     except json.JSONDecodeError as error:
         raise BoundaryError(
@@ -67,10 +94,8 @@ def _csv_spec(value: object) -> CsvSpec:
     signal_column = data["signal_column"]
     time_unit = data["time_unit"]
     if (
-        not isinstance(time_column, str)
-        or not time_column.strip()
-        or not isinstance(signal_column, str)
-        or not signal_column.strip()
+        not _valid_text(time_column)
+        or not _valid_text(signal_column)
         or time_column == signal_column
     ):
         raise BoundaryError(
@@ -120,7 +145,7 @@ def _trace_spec(value: object, *, base: Path, seen_ids: set[str], index: int) ->
     _exact_keys(data, _TRACE_KEYS, code="TRACE_KEYS", label=label)
 
     trace_id = data["id"]
-    if not isinstance(trace_id, str) or not trace_id.strip():
+    if not _valid_text(trace_id):
         raise BoundaryError(
             code="TRACE_ID",
             message=f"{label}.id must be a non-empty string.",
@@ -134,20 +159,27 @@ def _trace_spec(value: object, *, base: Path, seen_ids: set[str], index: int) ->
         )
 
     raw_file = data["file"]
-    if not isinstance(raw_file, str) or not raw_file.strip():
+    if not _valid_text(raw_file):
         raise BoundaryError(
             code="TRACE_PATH",
             message=f"{label}.file must be a non-empty relative path.",
             repair="Set file to a CSV path relative to the case manifest.",
         )
-    relative_path = Path(raw_file)
+    try:
+        relative_path = Path(raw_file)
+        resolved = (base / relative_path).resolve()
+    except (OSError, ValueError) as error:
+        raise BoundaryError(
+            code="TRACE_PATH",
+            message=f"trace path {raw_file!r} is not a valid filesystem path.",
+            repair="Replace traces[].file with a valid relative CSV path.",
+        ) from error
     if relative_path.is_absolute():
         raise BoundaryError(
             code="TRACE_PATH_OUTSIDE",
             message=f"trace path {raw_file!r} is absolute.",
             repair="Move the CSV under the case directory and use a relative path.",
         )
-    resolved = (base / relative_path).resolve()
     try:
         resolved.relative_to(base)
     except ValueError as error:
@@ -195,7 +227,7 @@ def read_case_manifest(path: Path) -> CaseSpec:
             repair="Migrate the manifest to the documented schema version 1 fields.",
         )
     name = data["name"]
-    if not isinstance(name, str) or not name.strip():
+    if not _valid_text(name):
         raise BoundaryError(
             code="CASE_NAME",
             message="name must be a non-empty string.",

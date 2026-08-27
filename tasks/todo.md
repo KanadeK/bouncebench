@@ -148,9 +148,9 @@ examples, build, package contents, clean install, installed CLI, and CI parity.
 
 **Acceptance criteria:**
 
-- [ ] `uv run --no-sync python scripts/check.py` is the only CI quality command.
-- [ ] Wheel, sdist, and demo ZIP are produced for release.
-- [ ] A fresh venv installs the wheel and runs ready/inconclusive/invalid paths.
+- [x] `uv run --no-sync python scripts/check.py` is the only CI quality command.
+- [x] Wheel, sdist, and demo ZIP are produced for release.
+- [x] A fresh venv installs the wheel and runs ready/inconclusive/invalid paths.
 
 **Verification:** run the full gate once after the final code change and inspect
 the resulting artifacts.

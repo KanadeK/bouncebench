@@ -123,9 +123,10 @@ a new output path, so it cannot silently replace an earlier report.
 
 The eager result is shown as a latency trade-off. BounceBench v0.1.0 treats the
 eager lockout as half-open: it emits the first eligible edge immediately,
-ignores raw changes during the interval, reconciles the current raw state at
-expiry, and then allows an edge exactly at that expiry time. Confirm that this
-matches the target firmware before applying the number.
+ignores raw changes during the interval, and reconciles the current raw state
+at expiry. A reconciliation emission starts a new lockout; otherwise an edge
+exactly at expiry is eligible. Confirm that this matches the target firmware
+before applying the number.
 
 ## CLI
 
@@ -153,7 +154,7 @@ intentionally exits `2` with `[TRACE_SIGNAL]` because `0.4` is not digital.
 - JSON fields are strict; unknown keys fail instead of being ignored.
 - Trace paths must be relative and remain inside the case directory.
 - Times are finite, non-negative decimals and strictly increase after
-  half-up conversion to integer nanoseconds.
+  half-up conversion to signed 64-bit integer nanoseconds.
 - `time_unit` is exactly `s`, `ms`, `us`, or `ns`.
 - Signal cells are exactly `0` or `1` after surrounding whitespace is removed.
 - Each CSV contains one actuation: its first and last states match the declared

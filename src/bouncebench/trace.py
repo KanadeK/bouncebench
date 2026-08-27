@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import Overflow as DecimalOverflow
 
 from bouncebench.errors import BoundaryError
 from bouncebench.models import CsvSpec, Edge, TraceMeasurement, TraceSpec
@@ -14,6 +15,7 @@ _NANOSECONDS_PER_UNIT = {
     "us": Decimal(1_000),
     "ns": Decimal(1),
 }
+_MAX_TIME_NS = Decimal(2**63 - 1)
 
 
 def _time_ns(raw: str, *, csv_spec: CsvSpec, trace_id: str, line: int) -> int:
@@ -31,8 +33,22 @@ def _time_ns(raw: str, *, csv_spec: CsvSpec, trace_id: str, line: int) -> int:
             message=f"trace {trace_id!r} line {line} has a negative or non-finite time.",
             repair="Export finite timestamps at or after zero.",
         )
-    scaled = value * _NANOSECONDS_PER_UNIT[csv_spec.time_unit]
-    return int(scaled.to_integral_value(rounding=ROUND_HALF_UP))
+    try:
+        scaled = value * _NANOSECONDS_PER_UNIT[csv_spec.time_unit]
+    except DecimalOverflow as error:
+        raise BoundaryError(
+            code="TRACE_TIME",
+            message=f"trace {trace_id!r} line {line} has a time outside the supported range.",
+            repair="Export timestamps that fit within signed 64-bit integer nanoseconds.",
+        ) from error
+    rounded = scaled.to_integral_value(rounding=ROUND_HALF_UP)
+    if not rounded.is_finite() or rounded > _MAX_TIME_NS:
+        raise BoundaryError(
+            code="TRACE_TIME",
+            message=f"trace {trace_id!r} line {line} has a time outside the supported range.",
+            repair="Export timestamps that fit within signed 64-bit integer nanoseconds.",
+        )
+    return int(rounded)
 
 
 def _signal(raw: str, *, trace_id: str, line: int) -> int:
@@ -138,13 +154,6 @@ def read_trace(spec: TraceSpec, csv_spec: CsvSpec) -> TraceMeasurement:
             message=f"trace {spec.trace_id!r} ends at {final}, expected {spec.expected_final}.",
             repair="Extend the capture through the final state or correct expected_final.",
         )
-    if not edges:
-        raise BoundaryError(
-            code="TRACE_NO_TRANSITION",
-            message=f"trace {spec.trace_id!r} contains no state transition.",
-            repair="Capture one complete press or release rather than a constant signal.",
-        )
-
     first_edge_ns = edges[0].time_ns
     last_edge_ns = edges[-1].time_ns
     return TraceMeasurement(

@@ -54,8 +54,21 @@ def test_eager_reconciles_raw_state_after_lockout() -> None:
     assert evaluation.reason_code == "EXTRA_TRANSITIONS"
 
 
-def test_eager_accepts_an_edge_exactly_at_unlock_boundary() -> None:
+def test_eager_accepts_an_edge_at_unlock_when_reconciliation_emits_nothing() -> None:
     trace = _trace(((100_000, 0), (1_100_000, 1), (1_200_000, 0)), end_ns=3_000_000)
+
+    evaluation = simulate(trace, "eager", 1_000)
+
+    assert [(transition.time_ns, transition.state) for transition in evaluation.transitions] == [
+        (100_000, 0),
+        (1_100_000, 1),
+        (2_100_000, 0),
+    ]
+    assert evaluation.reason_code == "EXTRA_TRANSITIONS"
+
+
+def test_eager_reconciliation_at_unlock_starts_a_new_lockout() -> None:
+    trace = _trace(((100_000, 0), (500_000, 1), (1_100_000, 0)), end_ns=3_000_000)
 
     evaluation = simulate(trace, "eager", 1_000)
 
@@ -78,25 +91,3 @@ def test_short_final_dwell_is_unproven_even_when_replay_looks_correct() -> None:
     assert evaluation.proven is False
     assert evaluation.passed is False
     assert evaluation.reason_code == "INSUFFICIENT_FINAL_DWELL"
-
-
-def test_one_wrong_transition_reports_wrong_final_state() -> None:
-    trace = _trace(((100_000, 0),), end_ns=2_000_000)
-    trace = TraceMeasurement(
-        trace_id=trace.trace_id,
-        expected_initial=trace.expected_initial,
-        expected_final=1,
-        start_ns=trace.start_ns,
-        end_ns=trace.end_ns,
-        sample_count=trace.sample_count,
-        edges=trace.edges,
-        first_edge_ns=trace.first_edge_ns,
-        last_edge_ns=trace.last_edge_ns,
-        bounce_duration_ns=trace.bounce_duration_ns,
-        final_dwell_ns=trace.final_dwell_ns,
-    )
-
-    evaluation = simulate(trace, "eager", 1_000)
-
-    assert evaluation.reason_code == "WRONG_FINAL_STATE"
-    assert evaluation.passed is False

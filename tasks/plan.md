@@ -58,12 +58,12 @@ local gate -------> CI ------------------------> release evidence
 
 - [x] Task 6: Add CLI commands, demo generation, and CLI integration tests.
 - [x] Task 7: Add committed examples, README, repair guide, license, and changelog.
-- [ ] Task 8: Add the single gate, CI, release asset build, and clean-install test.
+- [x] Task 8: Add the single gate, CI, release asset build, and clean-install test.
 
 ### Checkpoint: local release candidate
 
-- [ ] Full `scripts/check.py` gate passes once on changed code.
-- [ ] Final diff review resolves all required findings.
+- [x] Full `scripts/check.py` gate passes once on changed code.
+- [x] Final diff review resolves all required findings.
 - [ ] Worktree, author, package version, and release metadata are clean.
 
 ### Phase 4: Remote release and notification

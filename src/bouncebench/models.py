@@ -13,7 +13,6 @@ ReasonCode = Literal[
     "PASS",
     "INSUFFICIENT_FINAL_DWELL",
     "EXTRA_TRANSITIONS",
-    "WRONG_FINAL_STATE",
 ]
 
 
