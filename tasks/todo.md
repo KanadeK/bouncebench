@@ -73,8 +73,10 @@ passing interval per policy without hiding insufficient evidence.
 - [ ] A policy recommendation exists only when every trace passes and is proven.
 - [ ] Overall status is ready only with a defer recommendation.
 
-**Verification:** ready, eager-only, no-candidate, and too-short-tail cases begin
-red and then pass.
+**Verification:** ready with an eager latency trade-off, no-candidate, and
+too-short-tail cases begin red and then pass. With the shared final-dwell proof
+rule, an eager-only passing candidate is not a valid state: eager passing also
+implies defer passing for the same observed trace and interval.
 
 **Dependencies:** Task 3
 
@@ -165,4 +167,3 @@ public or command evidence, followed by successful Gmail self-delivery.
 
 **Verification:** exact commit/tag/API/CI/asset queries, clean remote download
 and install, unauthenticated HTTP checks, and sent-message confirmation.
-

@@ -8,6 +8,7 @@ from typing import Literal
 
 TimeUnit = Literal["s", "ms", "us", "ns"]
 Policy = Literal["defer", "eager"]
+AnalysisStatus = Literal["ready", "inconclusive"]
 ReasonCode = Literal[
     "PASS",
     "INSUFFICIENT_FINAL_DWELL",
@@ -92,3 +93,15 @@ class Evaluation:
     proven: bool
     passed: bool
     reason_code: ReasonCode
+
+
+@dataclass(frozen=True, slots=True)
+class AnalysisResult:
+    """Complete deterministic evidence and cross-trace decision for one case."""
+
+    case: CaseSpec
+    measurements: tuple[TraceMeasurement, ...]
+    evaluations: tuple[Evaluation, ...]
+    defer_interval_us: int | None
+    eager_interval_us: int | None
+    status: AnalysisStatus
