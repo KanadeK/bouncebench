@@ -144,7 +144,9 @@ Rules:
      for the whole interval; any edge restarts the timer.
    - `eager`: the first eligible change is emitted immediately; input changes
      are ignored until the interval expires, after which the current raw state
-     is reconciled if it differs from output.
+     is reconciled if it differs from output. The lockout is half-open: an edge
+     exactly at the expiry time is handled after expiry reconciliation and is
+     therefore eligible to start a new output transition.
 4. An evaluation passes only if it emits exactly one output transition, ends
    in the expected final state, and the capture observes the final raw state
    for at least the candidate interval after the last raw edge.
@@ -314,4 +316,3 @@ output integrity, and predictable resource use.
 No unresolved question changes v0.1.0 scope. Automatic interval generation,
 analog thresholding, and matrix/global policy replay are explicit future
 possibilities, not commitments.
-

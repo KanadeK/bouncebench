@@ -7,6 +7,13 @@ from pathlib import Path
 from typing import Literal
 
 TimeUnit = Literal["s", "ms", "us", "ns"]
+Policy = Literal["defer", "eager"]
+ReasonCode = Literal[
+    "PASS",
+    "INSUFFICIENT_FINAL_DWELL",
+    "EXTRA_TRANSITIONS",
+    "WRONG_FINAL_STATE",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,3 +69,26 @@ class TraceMeasurement:
     last_edge_ns: int
     bounce_duration_ns: int
     final_dwell_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class OutputTransition:
+    """One state change emitted by a replayed debounce policy."""
+
+    time_ns: int
+    state: int
+
+
+@dataclass(frozen=True, slots=True)
+class Evaluation:
+    """Observed result for one trace, policy, and candidate interval."""
+
+    trace_id: str
+    policy: Policy
+    interval_us: int
+    transitions: tuple[OutputTransition, ...]
+    final_state: int
+    first_latency_ns: int | None
+    proven: bool
+    passed: bool
+    reason_code: ReasonCode
