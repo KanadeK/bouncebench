@@ -35,29 +35,29 @@ local gate -------> CI ------------------------> release evidence
 
 ### Phase 1: Contract and package foundation
 
-- [ ] Task 1: Add package metadata, immutable model/error types, and model tests.
-- [ ] Task 2: Add streaming trace ingestion after failing boundary tests.
+- [x] Task 1: Add package metadata, immutable model/error types, and model tests.
+- [x] Task 2: Add streaming trace ingestion after failing boundary tests.
 
 ### Checkpoint: validated inputs
 
-- [ ] Focused tests pass and an actual CSV becomes an edge record.
-- [ ] Invalid input creates no requested output directory.
+- [x] Focused tests pass and an actual CSV becomes an edge record.
+- [x] Invalid input creates no requested output directory.
 
 ### Phase 2: Core evidence engine
 
-- [ ] Task 3: Implement defer and eager replay after failing algorithm tests.
-- [ ] Task 4: Implement cross-trace recommendations and reason codes.
-- [ ] Task 5: Render deterministic JSON, CSV, and HTML reports.
+- [x] Task 3: Implement defer and eager replay after failing algorithm tests.
+- [x] Task 4: Implement cross-trace recommendations and reason codes.
+- [x] Task 5: Render deterministic JSON, CSV, and HTML reports.
 
 ### Checkpoint: end-to-end core
 
-- [ ] Ready and inconclusive cases produce inspectable real reports.
-- [ ] Output is deterministic, escaped, and formula-safe.
+- [x] Ready and inconclusive cases produce inspectable real reports.
+- [x] Output is deterministic, escaped, and formula-safe.
 
 ### Phase 3: User and release surfaces
 
-- [ ] Task 6: Add CLI commands, demo generation, and CLI integration tests.
-- [ ] Task 7: Add committed examples, README, repair guide, license, and changelog.
+- [x] Task 6: Add CLI commands, demo generation, and CLI integration tests.
+- [x] Task 7: Add committed examples, README, repair guide, license, and changelog.
 - [ ] Task 8: Add the single gate, CI, release asset build, and clean-install test.
 
 ### Checkpoint: local release candidate
@@ -92,4 +92,3 @@ The owner explicitly delegated routine choices, so specification and plan
 review are performed against the stated Definition of Done without pausing for
 confirmation. Any finding that would expand scope or authority still stops the
 work.
-

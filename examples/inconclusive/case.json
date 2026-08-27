@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "long-gap bounce inconclusive example",
+  "csv": {
+    "time_column": "time_us",
+    "signal_column": "level",
+    "time_unit": "us"
+  },
+  "candidate_intervals_us": [500],
+  "traces": [
+    {
+      "id": "press-long-gaps",
+      "file": "press-long-gaps.csv",
+      "expected_initial": 1,
+      "expected_final": 0
+    }
+  ]
+}

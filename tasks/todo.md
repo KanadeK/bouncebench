@@ -7,11 +7,11 @@ represent validated cases, traces, edges, evaluations, and findings.
 
 **Acceptance criteria:**
 
-- [ ] `pyproject.toml` exposes the `bouncebench` console entry and locks only
+- [x] `pyproject.toml` exposes the `bouncebench` console entry and locks only
   justified build/development dependencies.
-- [ ] Model construction rejects no data internally; all validation is kept at
+- [x] Model construction rejects no data internally; all validation is kept at
   the external boundary.
-- [ ] Version is exactly `0.1.0` in package metadata and runtime output.
+- [x] Version is exactly `0.1.0` in package metadata and runtime output.
 
 **Verification:** focused model/import tests fail first, then pass; package
 imports through the installed/editable environment.
@@ -28,10 +28,10 @@ produce measured edge traces only after all boundary rules pass.
 
 **Acceptance criteria:**
 
-- [ ] Valid digital CSV is reduced to deterministic edges and measurements.
-- [ ] Unknown keys, escaping paths, missing columns, non-binary signals, rounded
+- [x] Valid digital CSV is reduced to deterministic edges and measurements.
+- [x] Unknown keys, escaping paths, missing columns, non-binary signals, rounded
   duplicate times, and state mismatches fail with code and repair.
-- [ ] Large row counts do not become proportional retained sample objects.
+- [x] Large row counts do not become proportional retained sample objects.
 
 **Verification:** focused ingestion tests include real temporary JSON/CSV files
 and begin red.
@@ -48,10 +48,10 @@ eager contracts for one candidate interval.
 
 **Acceptance criteria:**
 
-- [ ] Defer restarts its timer on every raw edge.
-- [ ] Eager emits immediately, ignores during lockout, and reconciles the raw
+- [x] Defer restarts its timer on every raw edge.
+- [x] Eager emits immediately, ignores during lockout, and reconciles the raw
   state at unlock.
-- [ ] Evaluation records output transitions, final state, first latency, proof
+- [x] Evaluation records output transitions, final state, first latency, proof
   status, and a stable reason code.
 
 **Verification:** hand-calculated timelines fail before implementation and pass
@@ -69,9 +69,9 @@ passing interval per policy without hiding insufficient evidence.
 
 **Acceptance criteria:**
 
-- [ ] Every trace/policy/interval combination is retained.
-- [ ] A policy recommendation exists only when every trace passes and is proven.
-- [ ] Overall status is ready only with a defer recommendation.
+- [x] Every trace/policy/interval combination is retained.
+- [x] A policy recommendation exists only when every trace passes and is proven.
+- [x] Overall status is ready only with a defer recommendation.
 
 **Verification:** ready with an eager latency trade-off, no-candidate, and
 too-short-tail cases begin red and then pass. With the shared final-dwell proof
@@ -90,9 +90,9 @@ script-free HTML in a new directory.
 
 **Acceptance criteria:**
 
-- [ ] Three exact files are emitted atomically with no timestamp noise.
-- [ ] JSON contains every measurement/evaluation and the limitation boundary.
-- [ ] CSV formula prefixes are neutralized and HTML user text is escaped.
+- [x] Three exact files are emitted atomically with no timestamp noise.
+- [x] JSON contains every measurement/evaluation and the limitation boundary.
+- [x] CSV formula prefixes are neutralized and HTML user text is escaped.
 
 **Verification:** byte-equality and hostile display-string tests begin red and
 then pass.
@@ -109,10 +109,10 @@ and actionable boundary errors.
 
 **Acceptance criteria:**
 
-- [ ] Ready returns 0, inconclusive returns 1 with reports, invalid returns 2
+- [x] Ready returns 0, inconclusive returns 1 with reports, invalid returns 2
   without the requested report directory.
-- [ ] Demo creates actual input files and analyzes them through the same core.
-- [ ] Help and version work from the packaged console entry.
+- [x] Demo creates actual input files and analyzes them through the same core.
+- [x] Help and version work from the packaged console entry.
 
 **Verification:** subprocess integration tests begin red and then pass.
 
@@ -129,10 +129,10 @@ plus complete first-screen and repair documentation.
 
 **Acceptance criteria:**
 
-- [ ] README covers problem, user, install, 60-second start, input/output,
+- [x] README covers problem, user, install, 60-second start, input/output,
   known limits, and troubleshooting.
-- [ ] Example commands produce the documented status and files.
-- [ ] MIT license and v0.1.0 changelog are present.
+- [x] Example commands produce the documented status and files.
+- [x] MIT license and v0.1.0 changelog are present.
 
 **Verification:** gate runs the README's main commands against committed data.
 

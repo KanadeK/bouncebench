@@ -1,0 +1,6 @@
+time_us,level,note
+0,0,start
+80,1,first edge
+150,0,bounce
+260,1,settled
+5260,1,end

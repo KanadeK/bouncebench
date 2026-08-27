@@ -6,6 +6,7 @@ build-backend = "hatchling.build"
 name = "bouncebench"
 version = "0.1.0"
 description = "Turn measured switch traces into auditable debounce evidence."
+readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [
@@ -95,4 +96,3 @@ source = ["bouncebench"]
 fail_under = 90
 show_missing = true
 skip_covered = true
-
